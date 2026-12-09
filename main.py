@@ -35,7 +35,12 @@ def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(f"wrote {OUTPUT_PATH} ({len(text)} characters)")
+    # Self-check: read the file back and confirm it holds exactly the
+    # intended bytes, so a silent write failure can never pass unnoticed.
+    with open(OUTPUT_PATH, "rb") as f:
+        written = f.read()
+    assert written == text.encode("utf-8"), "written bytes differ from ENTRY"
+    print(f"wrote {OUTPUT_PATH} ({len(text)} characters, verified)")
 
 
 if __name__ == "__main__":
